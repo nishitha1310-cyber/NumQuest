@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NumQuest | Number Game & Word Analyzer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <div id="background-3d"></div>
+
+    <header class="navbar">
+        <div class="logo">Num<span>Quest</span></div>
+        <nav>
+            <a href="#home">Home</a>
+            <a href="#game">Number Game</a>
+            <a href="#analyzer">Word Analyzer</a>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <p class="hero-tag">THINK • PLAY • ANALYZE</p>
+            <h1>Welcome to <span>NumQuest</span></h1>
+            <p>Challenge your mind with number guessing and explore your text with advanced word analysis.</p>
+            <a href="#game" class="primary-btn">Explore Games</a>
+        </div>
+    </section>
+
+    <section class="section" id="game">
+
+        <div class="section-heading">
+            <p class="section-tag">NUMBER CHALLENGE</p>
+            <h2>Number <span>Guessing Game</span></h2>
+            <p>Choose your difficulty and test your guessing skills.</p>
+        </div>
+
+        <div class="game-card">
+
+            <div class="game-top">
+                <div>
+                    <span class="small-label">CURRENT SCORE</span>
+                    <h3 id="score">0</h3>
+                </div>
+                <div>
+                    <span class="small-label">BEST SCORE</span>
+                    <h3 id="best-score">0</h3>
+                </div>
+            </div>
+
+            <div class="difficulty-area">
+                <label for="difficulty">Select Difficulty</label>
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+
+            <div class="game-stats">
+                <div class="stat-box">
+                    <span>TIME LEFT</span>
+                    <h3 id="timer">60s</h3>
+                </div>
+                <div class="stat-box">
+                    <span>ATTEMPTS</span>
+                    <h3 id="attempts">0</h3>
+                </div>
+                <div class="stat-box">
+                    <span>RANGE</span>
+                    <h3 id="range">1 - 50</h3>
+                </div>
+            </div>
+
+            <div class="number-display">
+                <span id="number-display">?</span>
+            </div>
+
+            <p class="game-instruction">Guess the hidden number!</p>
+
+            <div class="guess-area">
+                <input type="number" id="guess-input" placeholder="Enter your guess" disabled>
+                <button id="guess-btn" class="primary-btn" disabled>Submit Guess</button>
+            </div>
+
+            <p id="game-message" class="game-message">
+                Select difficulty and click Start Game!
+            </p>
+
+            <p id="hint" class="hint-text">Hint will appear here.</p>
+
+            <div class="game-actions">
+                <button id="start-btn" class="primary-btn">Start Game</button>
+                <button id="restart-btn" class="secondary-btn">New Game</button>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section" id="analyzer">
+
+        <div class="section-heading">
+            <p class="section-tag">TEXT INTELLIGENCE</p>
+            <h2>Advanced <span>Word Analyzer</span></h2>
+            <p>Analyze your text and discover useful insights.</p>
+        </div>
+
+        <div class="analyzer-card">
+
+            <div class="upload-area">
+                <label for="file-input">Upload a TXT File</label>
+                <input type="file" id="file-input" accept=".txt,text/plain">
+                <p>Or enter your text below</p>
+            </div>
+
+            <textarea id="text-input" placeholder="Enter or paste your text here..."></textarea>
+
+            <button id="analyze-btn" class="primary-btn">Analyze Text</button>
+
+            <p id="analyzer-message"></p>
+
+            <div class="analysis-results">
+                <div class="result-box">
+                    <span>Total Words</span>
+                    <h3 id="total-words">0</h3>
+                </div>
+                <div class="result-box">
+                    <span>Unique Words</span>
+                    <h3 id="unique-words">0</h3>
+                </div>
+                <div class="result-box">
+                    <span>Characters</span>
+                    <h3 id="total-characters">0</h3>
+                </div>
+                <div class="result-box">
+                    <span>Sentences</span>
+                    <h3 id="total-sentences">0</h3>
+                </div>
+            </div>
+
+            <div class="frequency-section">
+                <h3>Top 10 Frequently Used Words</h3>
+                <div id="top-words"></div>
+            </div>
+
+            <div class="chart-section">
+                <h3>Word Frequency Chart</h3>
+                <canvas id="word-chart"></canvas>
+            </div>
+
+        </div>
+    </section>
+
+    <footer class="footer">
+        <h2>NumQuest</h2>
+        <p>Think Smart. Guess Right. Analyze Better.</p>
+        <p class="copyright">© 2026 NumQuest. All Rights Reserved.</p>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script src="js/game.js"></script>
+    <script src="js/wordcounter.js"></script>
+    <script src="js/3d-effects.js"></script>
+    <script src="js/main.js"></script>
+
+</body>
+</html>
