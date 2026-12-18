@@ -54,7 +54,7 @@ async function analyzeText() {
         analyzerMessage.textContent = "Analyzing your text...";
 
         const response = await fetch(
-            "http://127.0.0.1:5000/api/word-counter",
+            "/api/word-counter",
             {
                 method: "POST",
                 headers: {

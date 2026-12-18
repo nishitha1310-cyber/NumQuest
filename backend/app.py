@@ -1,9 +1,16 @@
-from flask import Flask, request, jsonify
+import os
+from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
+
 from game import NumberGuessingGame
 from word_counter import analyze_text
 
-app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PUBLIC_FOLDER = os.path.abspath(
+    os.path.join(BASE_DIR, "..", "public")
+)
+
+app = Flask(__name__, static_folder=PUBLIC_FOLDER, static_url_path="")
 CORS(app)
 
 game = NumberGuessingGame()
@@ -11,58 +18,43 @@ game = NumberGuessingGame()
 
 @app.route("/")
 def home():
-    return jsonify({
-        "message": "Welcome to NumQuest!",
-        "status": "Backend is running successfully"
-    })
+    return send_from_directory(PUBLIC_FOLDER, "index.html")
 
 
 @app.route("/api/game/start", methods=["POST"])
 def start_game():
     data = request.get_json(silent=True) or {}
     difficulty = data.get("difficulty", "easy")
-
-    if difficulty not in ["easy", "medium", "hard"]:
-        return jsonify({"error": "Invalid difficulty level"}), 400
-
     return jsonify(game.start(difficulty))
 
 
 @app.route("/api/game/guess", methods=["POST"])
-def guess_number():
+def guess():
     data = request.get_json(silent=True) or {}
-    guess = data.get("guess")
+    user_guess = data.get("guess")
 
-    if not isinstance(guess, int) or isinstance(guess, bool):
-        return jsonify({"error": "Enter a valid whole number"}), 400
+    try:
+        user_guess = int(user_guess)
+    except (ValueError, TypeError):
+        return jsonify({"error": "Enter a valid whole number."}), 400
 
-    result = game.make_guess(guess)
-
-    if "error" in result:
-        return jsonify(result), 400
-
-    return jsonify(result)
+    return jsonify(game.make_guess(user_guess))
 
 
 @app.route("/api/game/restart", methods=["POST"])
-def restart_game():
+def restart():
     return jsonify(game.restart())
 
 
 @app.route("/api/game/status", methods=["GET"])
-def game_status():
+def status():
     return jsonify(game.get_status())
 
 
 @app.route("/api/word-counter", methods=["POST"])
 def word_counter():
     data = request.get_json(silent=True) or {}
-    text = data.get("text", "")
-
-    if not isinstance(text, str):
-        return jsonify({"error": "Text must be a string"}), 400
-
-    return jsonify(analyze_text(text))
+    return jsonify(analyze_text(data.get("text", "")))
 
 
 if __name__ == "__main__":

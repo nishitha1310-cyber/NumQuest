@@ -29,7 +29,6 @@ class NumberGuessingGame:
         self.start("easy")
 
     def start(self, difficulty="easy"):
-
         if difficulty not in self.difficulties:
             difficulty = "easy"
 
@@ -64,13 +63,16 @@ class NumberGuessingGame:
         return "Hint: The number is odd."
 
     def make_guess(self, guess):
-
         if self.game_over:
-            return self.get_status("Game is over! Start a new game.")
+            return self.get_status(
+                "Game is over! Start a new game."
+            )
 
         if time.time() >= self.end_time:
             self.game_over = True
-            return self.get_status("Time's up! Better luck next time.")
+            return self.get_status(
+                "Time's up! Better luck next time."
+            )
 
         if not isinstance(guess, int) or isinstance(guess, bool):
             return {"error": "Please enter a valid whole number."}
@@ -92,7 +94,9 @@ class NumberGuessingGame:
             self.game_over = True
 
             time_bonus = self.get_time_left() * 10
-            attempt_bonus = max(0, 100 - (self.attempts * 10))
+            attempt_bonus = max(
+                0, 100 - (self.attempts * 10)
+            )
 
             self.score = (
                 (time_bonus + attempt_bonus)

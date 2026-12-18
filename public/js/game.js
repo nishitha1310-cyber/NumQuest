@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:5000/api/game";
+const API_URL = "/api/game";
 
 const difficultySelect = document.getElementById("difficulty");
 const startButton = document.getElementById("start-btn");
@@ -29,88 +29,80 @@ const difficultySettings = {
     hard: { min: 1, max: 200, time: 30 }
 };
 
+async function fetchGameAPI(endpoint, options = {}) {
+    const response = await fetch(`${API_URL}/${endpoint}`, options);
+    const contentType = response.headers.get("content-type") || "";
 
-// UPDATE INITIAL DISPLAY
+    if (!contentType.includes("application/json")) {
+        throw new Error(
+            `Server returned HTML instead of JSON (HTTP ${response.status}). Check Flask API route.`
+        );
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Game request failed.");
+    }
+
+    return data;
+}
+
 function updatePreview() {
-    const difficulty = difficultySelect.value;
-    const settings = difficultySettings[difficulty];
+    const settings = difficultySettings[difficultySelect.value];
 
     clearInterval(timerInterval);
-
     gameActive = false;
 
     timerDisplay.textContent = `${settings.time}s`;
     attemptsDisplay.textContent = "0";
     scoreDisplay.textContent = "0";
-
-    rangeDisplay.textContent =
-        `${settings.min} - ${settings.max}`;
-
+    rangeDisplay.textContent = `${settings.min} - ${settings.max}`;
     numberDisplay.textContent = "?";
-
-    messageDisplay.textContent =
-        "Click Start Game to begin!";
-
+    messageDisplay.textContent = "Click Start Game to begin!";
     hintDisplay.textContent = "Hint will appear here.";
 
     guessInput.value = "";
     guessInput.disabled = true;
     guessButton.disabled = true;
-
     startButton.disabled = false;
 }
 
-
-// START GAME
 async function startGame() {
     try {
         clearInterval(timerInterval);
-
+        gameActive = false;
         startButton.disabled = true;
+
         messageDisplay.textContent = "Starting game...";
 
-        const response = await fetch(`${API_URL}/start`, {
+        const data = await fetchGameAPI("start", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 difficulty: difficultySelect.value
             })
         });
 
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error || "Unable to start game.");
-        }
-
         gameActive = true;
 
         guessInput.disabled = false;
         guessButton.disabled = false;
-
         guessInput.value = "";
         guessInput.min = data.min_number;
         guessInput.max = data.max_number;
 
         scoreDisplay.textContent = "0";
         attemptsDisplay.textContent = "0";
-
         timerDisplay.textContent = `${data.time_left}s`;
-
         rangeDisplay.textContent =
             `${data.min_number} - ${data.max_number}`;
 
         numberDisplay.textContent = "?";
-
-        messageDisplay.textContent =
-            "Game started! Make your first guess.";
-
+        messageDisplay.textContent = data.message;
         hintDisplay.textContent = data.hint;
 
         startTimer(data.time_left);
-
         guessInput.focus();
 
     } catch (error) {
@@ -119,8 +111,6 @@ async function startGame() {
     }
 }
 
-
-// COUNTDOWN TIMER
 function startTimer(seconds) {
     let remaining = seconds;
 
@@ -129,51 +119,38 @@ function startTimer(seconds) {
     timerInterval = setInterval(() => {
         remaining--;
 
-        timerDisplay.textContent =
-            `${Math.max(0, remaining)}s`;
+        timerDisplay.textContent = `${Math.max(0, remaining)}s`;
 
         if (remaining <= 0) {
             clearInterval(timerInterval);
             endGame("Time's up! Better luck next time.");
         }
-
     }, 1000);
 }
 
-
-// SUBMIT GUESS
 async function submitGuess() {
     if (!gameActive) return;
 
-    const guess = Number(guessInput.value);
+    const value = guessInput.value.trim();
+    const guess = Number(value);
 
-    if (
-        guessInput.value.trim() === "" ||
-        !Number.isInteger(guess)
-    ) {
-        messageDisplay.textContent =
-            "Please enter a valid number.";
+    if (value === "" || !Number.isInteger(guess)) {
+        messageDisplay.textContent = "Please enter a valid number.";
         return;
     }
 
     try {
-        const response = await fetch(`${API_URL}/guess`, {
+        const data = await fetchGameAPI("guess", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ guess })
         });
 
-        const data = await response.json();
+        messageDisplay.textContent = data.message;
 
-        if (!response.ok) {
-            messageDisplay.textContent =
-                data.error || "Invalid guess.";
+        if (data.error) {
             return;
         }
-
-        messageDisplay.textContent = data.message;
 
         attemptsDisplay.textContent = data.attempts;
         scoreDisplay.textContent = data.score;
@@ -181,59 +158,43 @@ async function submitGuess() {
         hintDisplay.textContent = data.hint;
 
         guessInput.value = "";
-        guessInput.focus();
 
         if (data.correct) {
             numberDisplay.textContent = guess;
             updateBestScore(data.score);
             endGame(data.message);
-
         } else if (data.game_over) {
             endGame(data.message);
+        } else {
+            guessInput.focus();
         }
 
     } catch (error) {
-        messageDisplay.textContent =
-            "Unable to connect to the game server.";
+        messageDisplay.textContent = error.message;
     }
 }
 
-
-// UPDATE BEST SCORE
 function updateBestScore(score) {
     if (score > bestScore) {
         bestScore = score;
-
-        localStorage.setItem(
-            "numquestBestScore",
-            bestScore
-        );
-
+        localStorage.setItem("numquestBestScore", bestScore);
         bestScoreDisplay.textContent = bestScore;
     }
 }
 
-
-// END GAME
 function endGame(message) {
     gameActive = false;
-
     clearInterval(timerInterval);
 
     guessInput.disabled = true;
     guessButton.disabled = true;
-
     startButton.disabled = false;
 
     messageDisplay.textContent = message;
 }
 
-
-// BUTTON EVENTS
 startButton.addEventListener("click", startGame);
-
 guessButton.addEventListener("click", submitGuess);
-
 restartButton.addEventListener("click", startGame);
 
 guessInput.addEventListener("keydown", (event) => {
@@ -244,6 +205,4 @@ guessInput.addEventListener("keydown", (event) => {
 
 difficultySelect.addEventListener("change", updatePreview);
 
-
-// INITIALIZE WITHOUT STARTING THE GAME
 updatePreview();
